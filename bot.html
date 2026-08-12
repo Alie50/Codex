@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bot</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #eee; height: 100vh; display: flex; align-items: center; justify-content: center;
+  }
+  #app {
+    width: 100%; max-width: 520px; height: 90vh;
+    background: #0f3460; border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    background: #e94560; padding: 14px; text-align: center; font-weight: bold;
+  }
+  #chat {
+    flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg {
+    max-width: 80%; padding: 10px 14px; border-radius: 12px; line-height: 1.5; font-size: 15px;
+    word-wrap: break-word;
+  }
+  .msg.bot { align-self: flex-start; background: #1e1e2f; border-bottom-right-radius: 2px; }
+  .msg.user { align-self: flex-end; background: #e94560; border-bottom-left-radius: 2px; }
+  .typing {
+    align-self: flex-start; background: #1e1e2f; padding: 10px 14px; border-radius: 12px;
+    display: none; font-style: italic; color: #aaa;
+  }
+  footer {
+    display: flex; gap: 8px; padding: 10px; background: #0a1f3a;
+  }
+  textarea {
+    flex: 1; resize: none; border: none; border-radius: 8px; padding: 10px;
+    font-family: inherit; font-size: 15px; background: #1e1e2f; color: #fff;
+    max-height: 120px;
+  }
+  button {
+    background: #e94560; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: bold;
+  }
+  button:hover { background: #ff6b81; }
+</style>
+</head>
+<body>
+  <div id="app">
+    <header>🤖 بوت</header>
+    <div id="chat">
+      <div class="msg bot">مرحباً! كيف يمكنني مساعدتك اليوم؟</div>
+      <div class="typing" id="typing">...البوت يكتب</div>
+    </div>
+    <footer>
+      <textarea id="input" rows="1" placeholder="اكتب رسالة..."></textarea>
+      <button id="send">إرسال</button>
+    </footer>
+  </div>
+
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const typing = document.getElementById('typing');
+
+function addMsg(text, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  chat.insertBefore(d, typing);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showTyping(show) { typing.style.display = show ? 'block' : 'none'; }
+
+function botReply(text) {
+  const t = text.trim().toLowerCase();
+  if (/مرحب|اهلا|سلام|هاي|hello|hi/.test(t)) return 'أهلاً بك! 👋';
+  if (/اسمك|من أنت|who are you|ما اسمك/.test(t)) return 'أنا بوت بسيط يعمل في المتصفح. 🤖';
+  if (/وقت|الساعة|time/.test(t)) return 'الساعة الآن: ' + new Date().toLocaleTimeString('ar-EG');
+  if (/تاريخ|يوم|date/.test(t)) return 'تاريخ اليوم: ' + new Date().toLocaleDateString('ar-EG');
+  if (/نكتة|joke|مزح/.test(t)) return 'لماذا لا يلعب الكمبيوتر كرة القدم؟ لأنه يخاف من الفيروس! 😄';
+  if (/شكر|thanks|thank you/.test(t)) return 'العفو! 😊';
+  if (/باي|وداعا|goodbye|bye/.test(t)) return 'وداعاً! أراك لاحقاً 👋';
+  if (/help|مساعده/.test(t)) return 'يمكنك سؤالي عن: الوقت، التاريخ، نكتة، أو مجرد تحية.';
+  const fallbacks = ['ممم... لم أفهم تماماً.', 'هل يمكنك إعادة الصياغة؟', 'أنا بوت بسيط، سامحني 😅'];
+  return fallbacks[Math.floor(Math.random()*fallbacks.length)];
+}
+
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = ''; input.style.height = 'auto';
+  showTyping(true);
+  setTimeout(() => {
+    showTyping(false);
+    addMsg(botReply(text), 'bot');
+  }, 600 + Math.random()*600);
+}
+
+sendBtn.addEventListener('click', send);
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+</script>
+</body>
+</html>
